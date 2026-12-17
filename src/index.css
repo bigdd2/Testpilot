@@ -11,7 +11,8 @@ label{font-size:13px;font-weight:600;display:block;margin:12px 0 5px}
 .ok{background:#ecfdf3;color:#067647;border:1px solid #abefc6;padding:10px 12px;border-radius:10px;font-size:14px;margin:12px 0}
 .topbar{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid #E4E7EC;position:sticky;top:0;background:#fff;z-index:20;flex-wrap:wrap}
 .logo{font-weight:800;font-size:20px;display:flex;gap:8px;align-items:center}.logo span{color:#377DCE}
-.nav{display:flex;gap:4px;flex-wrap:wrap}.nav button{background:none;border:0;padding:8px 12px;border-radius:8px;font-weight:600;color:#475467;font-size:14px}
+.nav{display:flex;gap:4px;flex-wrap:wrap}.nav button{background:none;border:0;padding:8px 12px;border-radius:8px;font-weight:600;color:#475467;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.hamburger{display:none;background:none;border:1px solid #E4E7EC;border-radius:9px;padding:7px;margin-left:auto;color:#172B4D;align-items:center;justify-content:center}
 .nav button.active{background:#EAF2FF;color:#172B4D}
 .wrap{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
@@ -32,3 +33,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .authbox{max-width:460px;margin:40px auto;padding:0 16px}
 .progress{height:8px;background:#EAECF0;border-radius:99px;overflow:hidden}.progress>div{height:100%;background:#377DCE;transition:width .3s}
 @media(max-width:640px){.topbar{padding:12px}.wrap{padding:20px 14px 50px}}
+
+@media(max-width:768px){
+ .topbar{flex-wrap:wrap}
+ .hamburger{display:inline-flex}
+ .nav{display:none;width:100%;flex-direction:column;flex-wrap:nowrap;gap:2px;order:3;padding-top:8px;border-top:1px solid #E4E7EC}
+ .nav.open{display:flex}
+ .nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;font-size:15px}
+ .nav button svg{flex:none}
+ .userbox{order:4;width:100%;justify-content:space-between;padding-top:8px}
+}

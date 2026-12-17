@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { BookOpen, Bookmark, ChevronDown, ChevronRight, Clock, Flag, GraduationCap, LayoutDashboard, Library, LogOut, Play, Plus, Search, Shield, Timer, Trophy, BarChart3 } from 'lucide-react';
+import { BookOpen, Bookmark, ChevronDown, ChevronRight, Clock, Flag, GraduationCap, LayoutDashboard, Library, LogOut, Play, Plus, Search, Shield, Timer, Trophy, BarChart3, Menu, X } from 'lucide-react';
 import { supabase, supabaseConfigured } from './supabase';
 
 type Any = Record<string, any>;
@@ -26,7 +26,7 @@ export default function App() {
   const [qCounts, setQCounts] = useState<Record<string, number>>({});
   const [tCounts, setTCounts] = useState<Record<string, number>>({});
   const [selectedCourse, setSelectedCourse] = useState<Any | null>(null);
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useState(''); const [menuOpen, setMenuOpen] = useState(false);
 
   const isAdmin = profile && ['admin', 'super_admin'].includes(profile.role);
   const confirmed = Boolean(session?.user?.email_confirmed_at);
@@ -90,7 +90,7 @@ export default function App() {
   function go(v: View) {
     if (['dashboard','courses','course','practice','cbt','history','leaderboard','bookmarks','admin'].includes(v) && !(session && confirmed)) { setView('login'); return; }
     if (v === 'admin' && !isAdmin) { setToast('Admin access only.'); setView('dashboard'); return; }
-    setView(v);
+    setView(v); setMenuOpen(false);
   }
 
   if (loading) return <div className="wrap"><p>Loading TestPilot…</p></div>;
@@ -103,13 +103,14 @@ export default function App() {
         </div>
         {session && confirmed ? (
           <>
-            <nav className="nav">
+            <button type="button" className="hamburger" aria-label="Menu" onClick={() => setMenuOpen(o => !o)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
+            <nav className={"nav" + (menuOpen ? " open" : "")}>
               {([['dashboard','Dashboard',LayoutDashboard],['courses','Courses',Library],['practice','Practice',BookOpen],['cbt','CBT Exam',Timer],['history','History',BarChart3],['leaderboard','Leaderboard',Trophy],['bookmarks','Bookmarks',Bookmark]] as const).map(([v, label, Icon]) => (
                 <button key={v} className={view === v ? 'active' : ''} onClick={() => go(v)}><Icon size={15} style={{ verticalAlign: -2 }} /> {label}</button>
               ))}
               {isAdmin && <button className={view === 'admin' ? 'active' : ''} onClick={() => go('admin')}><Shield size={15} style={{ verticalAlign: -2 }} /> Admin</button>}
             </nav>
-            <div style={{ marginLeft: 'auto', display: 'flex', gap: 10, alignItems: 'center' }}>
+            <div className="userbox" style={{ marginLeft: 'auto', display: 'flex', gap: 10, alignItems: 'center' }}>
               <span className="small muted">{profile?.full_name || session.user.email}{isAdmin ? ' · Admin' : ''}</span>
               <button className="btn ghost" onClick={logout}><LogOut size={15} /> Log out</button>
             </div>
