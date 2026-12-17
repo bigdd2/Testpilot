@@ -88,7 +88,7 @@ begin
   order by picked.rn, picked.rnd
   limit v_qty;
 
-  select count(*) into v_total from public.attempt_answers where attempt_id = v_attempt;
+  select count(*) into v_total from public.attempt_answers aa where aa.attempt_id = v_attempt;
   if v_total = 0 then
     delete from public.exam_attempts where id = v_attempt;
     raise exception 'No questions available for the selected courses';
