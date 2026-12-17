@@ -853,11 +853,14 @@ begin
                          and selected_label is not null and not is_correct),
     unanswered_count = (select count(*) from public.attempt_answers
                         where attempt_id = p_attempt_id and selected_label is null),
-    score = (select coalesce(sum(eq.points),0)
+    score = case when a.exam_id is null then
+              (select count(*) from public.attempt_answers
+               where attempt_id = p_attempt_id and is_correct)
+            else (select coalesce(sum(eq.points),0)
              from public.attempt_answers aa
              join public.exam_questions eq
                on eq.exam_id = a.exam_id and eq.question_id = aa.question_id
-             where aa.attempt_id = p_attempt_id and aa.is_correct),
+             where aa.attempt_id = p_attempt_id and aa.is_correct) end,
     submitted_at = now(),
     time_spent_seconds = greatest(0, extract(epoch from (now() - a.started_at))::int),
     status = case when a.expires_at is not null and now() > a.expires_at
