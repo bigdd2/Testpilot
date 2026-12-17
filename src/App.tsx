@@ -345,7 +345,7 @@ function Forgot({ go }: Any) {
 }
 
 function Dashboard({ profile, courses, qCounts, go, userId }: Any) {
-  const [stats, setStats] = useState({ practice: 0, cbt: 0, avg: 0, answered: 0 });
+  const [stats, setStats] = useState({ practice: 0, cbt: 0, avg: 0, best: 0, answered: 0 });
   const [recent, setRecent] = useState<Any[]>([]);
   useEffect(() => {
     (async () => {
@@ -357,6 +357,7 @@ function Dashboard({ profile, courses, qCounts, go, userId }: Any) {
       setStats({
         practice: ps.length, cbt: as.length,
         avg: as.length ? Math.round(as.reduce((s: number, x: Any) => s + Number(x.percentage || 0), 0) / as.length) : 0,
+        best: as.length ? Math.max(...as.map((x: Any) => Number(x.percentage || 0))) : 0,
         answered: ps.reduce((s: number, x: Any) => s + (x.total_questions || 0), 0) + as.reduce((s: number, x: Any) => s + (x.total_questions || 0), 0),
       });
       setRecent(as.slice(0, 5));
@@ -367,7 +368,7 @@ function Dashboard({ profile, courses, qCounts, go, userId }: Any) {
     <h1>Welcome{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}</h1>
     <p className="muted">Prepare Smarter. Practise Harder.</p>
     <div className="grid2" style={{ margin: '20px 0' }}>
-      {[['Courses', courses.length], ['Questions available', totalQ], ['Practice sessions', stats.practice], ['CBT exams done', stats.cbt], ['Average CBT score', stats.avg + '%'], ['Questions answered', stats.answered]].map(([l, v]) => (
+      {[['Courses', courses.length], ['Questions available', totalQ], ['Practice sessions', stats.practice], ['CBT exams done', stats.cbt], ['Average CBT score', stats.avg + '%'], ['Best CBT score', stats.best + '%'], ['Questions answered', stats.answered]].map(([l, v]) => (
         <div className="card" key={l as string}><div className="stat">{v}</div><div className="muted small">{l}</div></div>
       ))}
     </div>
@@ -583,9 +584,9 @@ function Practice({ courses, topics, qCounts, tCounts, courseName, userId }: Any
         </button>
       </div>
       <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>
-        <button className="btn ghost" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>Previous</button>
+        <button type="button" className="btn ghost" disabled={idx === 0} onClick={() => { setIdx(i => Math.max(i - 1, 0)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Previous</button>
         {idx < qs.length - 1
-          ? <button className="btn" onClick={() => setIdx(idx + 1)}>Next</button>
+          ? <button className="btn" onClick={() => { setIdx(i => i + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Next</button>
           : <button className="btn green" disabled={busy} onClick={finish}>{busy ? 'Checking…' : 'Finish practice'}</button>}
         {idx < qs.length - 1 && <button className="btn secondary" disabled={busy} onClick={finish}>Finish now</button>}
       </div>
@@ -626,7 +627,7 @@ function Cbt({ courses, topics, qCounts, tCounts, courseName }: Any) {
   const [idx, setIdx] = useState(0); const [answers, setAnswers] = useState<Record<string, string>>({});
   const [marked, setMarked] = useState<Record<string, boolean>>({});
   const [secondsLeft, setSecondsLeft] = useState(0); const [result, setResult] = useState<Any | null>(null);
-  const [review, setReview] = useState<Any[]>([]);
+  const [review, setReview] = useState<Any[]>([]); const [cbtStats, setCbtStats] = useState({ avg: 0, best: 0, done: 0 });
   const submittedRef = useRef(false);
 
   async function start() {
@@ -660,6 +661,12 @@ function Cbt({ courses, topics, qCounts, tCounts, courseName }: Any) {
     if (error) { setBusy(false); submittedRef.current = false; setErr(errMsg(error)); return; }
     const att = Array.isArray(data) ? data[0] : data;
     const { data: rev } = await supabase.rpc('get_attempt_review', { p_attempt_id: attemptId });
+    const { data: auth } = await supabase.auth.getUser();
+    if (auth?.user) {
+      const { data: all } = await supabase.from('exam_attempts').select('percentage').eq('user_id', auth.user.id).in('status', ['submitted', 'expired']);
+      const rows = all || [];
+      setCbtStats({ done: rows.length, avg: rows.length ? Math.round(rows.reduce((sum: number, x: Any) => sum + Number(x.percentage || 0), 0) / rows.length) : Number(att?.percentage || 0), best: rows.length ? Math.max(...rows.map((x: Any) => Number(x.percentage || 0))) : Number(att?.percentage || 0) });
+    }
     setBusy(false); setResult(att); setReview(rev || []);
   }
 
@@ -676,8 +683,12 @@ function Cbt({ courses, topics, qCounts, tCounts, courseName }: Any) {
   if (result) return <div className="wrap">
     <h1>CBT Results</h1>
     <div className="card" style={{ marginBottom: 20, textAlign: 'center' }}>
-      <div className="stat">{result.correct_count}/{result.total_questions}</div>
-      <p className="muted">{result.percentage}% · {result.passed ? 'Passed' : 'Not passed'} · {result.unanswered_count} unanswered</p>
+      <div className="stat" style={{ fontSize: 48 }}>{result.percentage}%</div>
+      <p className="muted">Your performance · {result.correct_count}/{result.total_questions} correct · {result.passed ? 'Passed' : 'Not passed'} · {result.unanswered_count} unanswered</p>
+      <div className="grid2" style={{ margin: '16px 0', textAlign: 'center' }}>
+        <div className="card"><div className="stat">{cbtStats.avg}%</div><div className="muted small">Average CBT score ({cbtStats.done} exam{cbtStats.done === 1 ? '' : 's'})</div></div>
+        <div className="card"><div className="stat">{cbtStats.best}%</div><div className="muted small">Best CBT score</div></div>
+      </div>
       <button className="btn" onClick={() => { setResult(null); setQs(null); }}>New CBT exam</button>
     </div>
     <h3>Answer Review</h3>
@@ -714,8 +725,10 @@ function Cbt({ courses, topics, qCounts, tCounts, courseName }: Any) {
         </div>
       </div>
       <div style={{ display: 'flex', gap: 10, margin: '16px 0', flexWrap: 'wrap' }}>
-        <button className="btn ghost" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>Previous</button>
-        <button className="btn" disabled={idx >= qs.length - 1} onClick={() => setIdx(idx + 1)}>Next</button>
+        <button type="button" className="btn ghost" disabled={idx === 0} onClick={() => { setIdx(i => Math.max(i - 1, 0)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Previous</button>
+        {idx >= qs.length - 1
+          ? <button type="button" className="btn" disabled={busy} onClick={() => submit(false)}>Finish &amp; Submit</button>
+          : <button type="button" className="btn" onClick={() => { setIdx(i => Math.min(i + 1, qs.length - 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Next</button>}
         <button className="btn green" style={{ marginLeft: 'auto' }} disabled={busy} onClick={() => submit(false)}>{busy ? 'Submitting…' : 'Submit exam'}</button>
       </div>
       <div className="qgrid">
