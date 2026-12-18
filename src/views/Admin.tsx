@@ -116,7 +116,7 @@ export function Admin({ courses, topics, reload, profile }: Any) {
     <h1>Admin Dashboard</h1>
     <p className="muted">Signed in as {profile?.email} ({profile?.role}). Changes save automatically to the database.</p>
     {msg && <div className="ok">{msg}</div>}{err && <div className="err">{err}</div>}
-    <nav className="nav" style={{ marginBottom: 20 }}>
+    <nav className="admin-tabs">
       {([['overview', 'Overview'], ['questions', 'Question Bank'], ['add', form.id ? 'Edit Question' : 'Add Question'], ['courses', 'Courses']] as const).map(([t, l]) => (
         <button key={t} className={tab === t ? 'active' : ''} onClick={() => { if (t === 'add' && tab !== 'add') setForm(emptyForm); setTab(t); }}>{l}</button>
       ))}

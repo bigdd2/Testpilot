@@ -140,3 +140,10 @@ body.dark .profile-row{border-color:#253347}
  .profile-hero-stats{gap:44px}
  .profile-row{flex-direction:column;gap:2px}
 }
+
+.admin-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.admin-tabs button{border:0;background:transparent;padding:9px 13px;border-radius:10px;font-weight:600;color:#172B4D;cursor:pointer;font-size:14px}
+.admin-tabs button.active{background:#EAF2FF;color:#172B4D}
+@media(max-width:768px){.admin-tabs button{padding:8px 10px;font-size:13px}}
+body.dark .admin-tabs button{color:#fff}
+body.dark .admin-tabs button.active{background:#253347}
