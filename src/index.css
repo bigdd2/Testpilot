@@ -45,3 +45,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 }
 .skeleton{background:linear-gradient(90deg,#F4F6F9 25%,#EAF2FF 50%,#F4F6F9 75%);background-size:200% 100%;border-radius:14px;animation:tp-pulse 1.3s ease-in-out infinite}
 @keyframes tp-pulse{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@media(max-width:640px){
+ .grid2{grid-template-columns:1fr 1fr;gap:10px}
+ .grid2 .card{padding:14px}
+ .grid2 .stat{font-size:24px}
+}
