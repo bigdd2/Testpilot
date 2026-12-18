@@ -86,3 +86,15 @@ export function ReviewList({ items, courseName }: Any) {
   </div>;
 }
 
+
+export function Avatar({ src, name, size = 40 }: Any) {
+  const initial = (name || 'S').trim().charAt(0).toUpperCase() || 'S';
+  if (src) return <img src={src} alt="" width={size} height={size}
+    style={{ width: size, height: size, borderRadius: '50%', objectFit: 'cover', flex: 'none', background: '#EAF2FF' }} />;
+  return <span aria-hidden="true" style={{
+    width: size, height: size, borderRadius: '50%', flex: 'none',
+    background: '#EAF2FF', color: '#377DCE', fontWeight: 800,
+    fontSize: Math.round(size * 0.42), display: 'inline-flex',
+    alignItems: 'center', justifyContent: 'center',
+  }}>{initial}</span>;
+}

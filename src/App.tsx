@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { BarChart3, BookOpen, Bookmark, GraduationCap, LayoutDashboard, Library, LogOut, Menu, Play, Shield, Timer, Trophy, X } from 'lucide-react';
-import type { Any } from './shared';
+import { BarChart3, BookOpen, Bookmark, ChevronDown, ChevronRight, GraduationCap, LayoutDashboard, Library, LogOut, Menu, Play, Settings as SettingsIcon, Shield, Timer, Trophy, X } from 'lucide-react';
+import { Avatar, type Any } from './shared';
 import { withTimeoutRetry } from './net';
 
 // Heavy views load only when opened, so landing/login stay small on slow 3G.
@@ -18,8 +18,9 @@ const History = lazy(() => import('./views/HistoryEtc').then(m => ({ default: m.
 const Leaderboard = lazy(() => import('./views/HistoryEtc').then(m => ({ default: m.Leaderboard })));
 const Bookmarks = lazy(() => import('./views/HistoryEtc').then(m => ({ default: m.Bookmarks })));
 const Admin = lazy(() => import('./views/Admin').then(m => ({ default: m.Admin })));
+const Settings = lazy(() => import('./views/Settings').then(m => ({ default: m.Settings })));
 
-type View = 'landing'|'login'|'register'|'verify'|'forgot'|'dashboard'|'courses'|'course'|'practice'|'cbt'|'history'|'leaderboard'|'bookmarks'|'admin';
+type View = 'landing'|'login'|'register'|'verify'|'forgot'|'dashboard'|'courses'|'course'|'practice'|'cbt'|'history'|'leaderboard'|'bookmarks'|'settings'|'admin';
 
 function Skeleton() {
   return (
@@ -43,7 +44,7 @@ export default function App() {
   const [qCounts, setQCounts] = useState<Record<string, number>>({});
   const [tCounts, setTCounts] = useState<Record<string, number>>({});
   const [selectedCourse, setSelectedCourse] = useState<Any | null>(null);
-  const [toast, setToast] = useState(''); const [menuOpen, setMenuOpen] = useState(false);
+  const [toast, setToast] = useState(''); const [menuOpen, setMenuOpen] = useState(false); const [examOpen, setExamOpen] = useState(false);
   const [slow, setSlow] = useState(false);
   const [configured, setConfigured] = useState(true);
   const sbRef = useRef<any>(null);
@@ -68,6 +69,14 @@ export default function App() {
       supabase.from('profiles').select('*').eq('id', userId).single());
     if (error) throw error;
     setProfile(data || null);
+    // Apply the saved theme preference (non-blocking).
+    supabase.from('student_preferences').select('theme').eq('user_id', userId).maybeSingle()
+      .then(({ data: prefs }: Any) => {
+        if (prefs?.theme === 'dark' || prefs?.theme === 'light') {
+          document.body.classList.toggle('dark', prefs.theme === 'dark');
+          localStorage.setItem('tp_theme', prefs.theme);
+        }
+      }).catch(() => {});
     try {
       const pending = JSON.parse(localStorage.getItem('tp_pending_profile') || 'null');
       if (pending && data && !data.university_id) {
@@ -103,6 +112,8 @@ export default function App() {
       setSlow(true);
     }
   }, [loadProfile, loadCatalog]);
+
+  useEffect(() => { document.body.classList.toggle('dark', localStorage.getItem('tp_theme') === 'dark'); }, []);
 
   // Render landing immediately; check the saved session in the background.
   useEffect(() => {
@@ -144,13 +155,13 @@ export default function App() {
 
   async function logout() {
     try { const supabase = await getSb(); await supabase.auth.signOut(); } catch { /* still clear locally */ }
-    setSession(null); setProfile(null); setView('landing');
+    setSession(null); setProfile(null); setView('landing'); setMenuOpen(false); setExamOpen(false);
   }
 
   function go(v: View) {
-    if (['dashboard','courses','course','practice','cbt','history','leaderboard','bookmarks','admin'].includes(v) && !(session && confirmed)) { setView('login'); return; }
+    if (['dashboard','courses','course','practice','cbt','history','leaderboard','bookmarks','settings','admin'].includes(v) && !(session && confirmed)) { setView('login'); return; }
     if (v === 'admin' && !isAdmin) { setToast('Admin access only.'); setView('dashboard'); return; }
-    setView(v); setMenuOpen(false);
+    setView(v); setMenuOpen(false); setExamOpen(false);
   }
 
   async function retryLoad() {
@@ -179,13 +190,32 @@ export default function App() {
           <>
             <button type="button" className="hamburger" aria-label="Menu" onClick={() => setMenuOpen(o => !o)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
             <div className={"menu-panel" + (menuOpen ? " open" : "")}>
+            <div className="menu-profile">
+              <Avatar src={profile?.avatar_url} name={profile?.full_name || session.user.email} size={56} />
+              <strong style={{ marginTop: 6 }}>{profile?.full_name || 'Student'}{isAdmin ? ' · Admin' : ''}</strong>
+              <span className="small muted" style={{ overflowWrap: 'anywhere' }}>{session.user.email}</span>
+            </div>
             <nav className={"nav" + (menuOpen ? " open" : "")}>
-              {([['dashboard','Dashboard',LayoutDashboard],['courses','Courses',Library],['practice','Practice',BookOpen],['cbt','CBT Exam',Timer],['history','History',BarChart3],['leaderboard','Leaderboard',Trophy],['bookmarks','Bookmarks',Bookmark]] as const).map(([v, label, Icon]) => (
-                <button key={v} className={view === v ? 'active' : ''} onClick={() => go(v)}><Icon size={15} style={{ verticalAlign: -2 }} /> {label}</button>
-              ))}
-              {isAdmin && <button className={view === 'admin' ? 'active' : ''} onClick={() => go('admin')}><Shield size={15} style={{ verticalAlign: -2 }} /> Admin</button>}
+              <button className={view === 'dashboard' ? 'active' : ''} onClick={() => go('dashboard')}><LayoutDashboard size={15} /> Dashboard</button>
+              <button className={view === 'courses' || view === 'course' ? 'active' : ''} onClick={() => go('courses')}><Library size={15} /> Courses</button>
+              <span className="exam-wrap">
+                <button className={view === 'practice' || view === 'cbt' ? 'active' : ''} aria-expanded={examOpen}
+                  onClick={() => setExamOpen(o => !o)}>
+                  <BookOpen size={15} /> Examinations {examOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                </button>
+                <span className={"exam-sub" + (examOpen ? " open" : "")}>
+                  <button className={view === 'practice' ? 'active' : ''} onClick={() => go('practice')}><BookOpen size={15} /> Practice</button>
+                  <button className={view === 'cbt' ? 'active' : ''} onClick={() => go('cbt')}><Timer size={15} /> CBT Exam</button>
+                </span>
+              </span>
+              <button className={view === 'history' ? 'active' : ''} onClick={() => go('history')}><BarChart3 size={15} /> History</button>
+              <button className={view === 'leaderboard' ? 'active' : ''} onClick={() => go('leaderboard')}><Trophy size={15} /> Leaderboard</button>
+              <button className={view === 'bookmarks' ? 'active' : ''} onClick={() => go('bookmarks')}><Bookmark size={15} /> Bookmarks</button>
+              <button className={view === 'settings' ? 'active' : ''} onClick={() => go('settings')}><SettingsIcon size={15} /> Settings</button>
+              {isAdmin && <button className={view === 'admin' ? 'active' : ''} onClick={() => go('admin')}><Shield size={15} /> Admin</button>}
             </nav>
             <div className={"userbox" + (menuOpen ? " open" : "")}>
+              <Avatar src={profile?.avatar_url} name={profile?.full_name || session.user.email} size={30} />
               <span className="small muted">{profile?.full_name || session.user.email}{isAdmin ? ' · Admin' : ''}</span>
               <button className="btn ghost" onClick={logout}><LogOut size={15} /> Log out</button>
             </div>
@@ -224,6 +254,7 @@ export default function App() {
         {session && confirmed && view === 'history' && <History userId={session.user.id} courseName={courseName} />}
         {session && confirmed && view === 'leaderboard' && <Leaderboard userId={session.user.id} />}
         {session && confirmed && view === 'bookmarks' && <Bookmarks userId={session.user.id} courseName={courseName} />}
+        {session && confirmed && view === 'settings' && <Settings profile={profile} email={session.user.email} userId={session.user.id} onProfile={setProfile} />}
         {session && confirmed && view === 'admin' && isAdmin && <Admin courses={courses} topics={topics} reload={loadCatalog} profile={profile} />}
       </Suspense>
     </div>
