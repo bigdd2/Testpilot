@@ -123,3 +123,20 @@ body.dark .skeleton{background:linear-gradient(90deg,#1D2939 25%,#253347 50%,#1D
  .menu-panel.open .nav button{width:100%;text-align:left}
  .submenu{margin-left:14px}
 }
+
+/* Profile page (TestPilot navy / white / soft blue only) */
+.profile-hero{background:#172B4D;color:#fff;border-radius:20px;padding:28px 20px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.profile-hero-name{font-weight:800;font-size:21px;margin-top:12px}
+.profile-hero-stats{display:flex;gap:56px;margin-top:18px}
+.profile-hero-stats div{display:flex;flex-direction:column;gap:2px}
+.profile-hero-stats strong{font-size:17px}
+.profile-hero-stats span{font-size:12px;opacity:.8}
+.profile-row{display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid #EAECF0;font-size:14px}
+.profile-row:last-of-type{border-bottom:0}
+body.dark .profile-hero{background:#1D2939}
+body.dark .profile-row{border-color:#253347}
+@media(max-width:768px){
+ .profile-hero{padding:24px 14px 20px}
+ .profile-hero-stats{gap:44px}
+ .profile-row{flex-direction:column;gap:2px}
+}

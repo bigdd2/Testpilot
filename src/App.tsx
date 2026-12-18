@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { BarChart3, BookOpen, Bookmark, ChevronDown, ChevronRight, GraduationCap, LayoutDashboard, Library, LogOut, Menu, Play, Settings as SettingsIcon, Shield, Timer, Trophy, X } from 'lucide-react';
+import { BarChart3, BookOpen, Bookmark, ChevronDown, ChevronRight, GraduationCap, LayoutDashboard, Library, LogOut, Menu, Play, Settings as SettingsIcon, Shield, User, Timer, Trophy, X } from 'lucide-react';
 import { Avatar, type Any } from './shared';
 import { withTimeoutRetry } from './net';
 
@@ -19,8 +19,9 @@ const Leaderboard = lazy(() => import('./views/HistoryEtc').then(m => ({ default
 const Bookmarks = lazy(() => import('./views/HistoryEtc').then(m => ({ default: m.Bookmarks })));
 const Admin = lazy(() => import('./views/Admin').then(m => ({ default: m.Admin })));
 const Settings = lazy(() => import('./views/Settings').then(m => ({ default: m.Settings })));
+const ProfilePage = lazy(() => import('./views/Settings').then(m => ({ default: m.ProfilePage })));
 
-type View = 'landing'|'login'|'register'|'verify'|'forgot'|'dashboard'|'courses'|'course'|'practice'|'cbt'|'history'|'leaderboard'|'bookmarks'|'settings'|'admin';
+type View = 'landing'|'login'|'register'|'verify'|'forgot'|'dashboard'|'courses'|'course'|'practice'|'cbt'|'history'|'leaderboard'|'bookmarks'|'profile'|'settings'|'admin';
 
 function Skeleton() {
   return (
@@ -79,9 +80,16 @@ export default function App() {
       }).catch(() => {});
     try {
       const pending = JSON.parse(localStorage.getItem('tp_pending_profile') || 'null');
-      if (pending && data && !data.university_id) {
-        const { data: upd } = await supabase.from('profiles').update(pending).eq('id', userId).select().single();
-        if (upd) setProfile(upd);
+      if (pending && data) {
+        // Fill only still-empty fields (incl. sex/matric/programme) so a
+        // registration saved before email confirmation is never lost,
+        // and later edits are never overwritten by stale pending data.
+        const patch: Any = {};
+        Object.entries(pending).forEach(([k, v]) => { if (v != null && v !== '' && !data[k]) patch[k] = v; });
+        if (Object.keys(patch).length) {
+          const { data: upd } = await supabase.from('profiles').update(patch).eq('id', userId).select().single();
+          if (upd) setProfile(upd);
+        }
         localStorage.removeItem('tp_pending_profile');
       }
     } catch { /* ignore */ }
@@ -159,7 +167,7 @@ export default function App() {
   }
 
   function go(v: View) {
-    if (['dashboard','courses','course','practice','cbt','history','leaderboard','bookmarks','settings','admin'].includes(v) && !(session && confirmed)) { setView('login'); return; }
+    if (['dashboard','courses','course','practice','cbt','history','leaderboard','bookmarks','profile','settings','admin'].includes(v) && !(session && confirmed)) { setView('login'); return; }
     if (v === 'admin' && !isAdmin) { setToast('Admin access only.'); setView('dashboard'); return; }
     setView(v); setMenuOpen(false); setExamOpen(false);
   }
@@ -191,7 +199,7 @@ export default function App() {
             <button type="button" className="hamburger" aria-label="Menu" onClick={() => setMenuOpen(o => !o)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
             <div className={"menu-panel" + (menuOpen ? " open" : "")}>
             <div className="menu-profile">
-              <Avatar src={profile?.avatar_url} name={profile?.full_name || session.user.email} size={56} />
+              <Avatar src={profile?.avatar_url} name={profile?.full_name || session.user.email} size={56} onClick={() => go('profile')} />
               <strong style={{ marginTop: 6 }}>{profile?.full_name || 'Student'}{isAdmin ? ' · Admin' : ''}</strong>
               <span className="small muted" style={{ overflowWrap: 'anywhere' }}>{session.user.email}</span>
             </div>
@@ -211,11 +219,12 @@ export default function App() {
               <button className={view === 'history' ? 'active' : ''} onClick={() => go('history')}><BarChart3 size={15} /> History</button>
               <button className={view === 'leaderboard' ? 'active' : ''} onClick={() => go('leaderboard')}><Trophy size={15} /> Leaderboard</button>
               <button className={view === 'bookmarks' ? 'active' : ''} onClick={() => go('bookmarks')}><Bookmark size={15} /> Bookmarks</button>
+              <button className={view === 'profile' ? 'active' : ''} onClick={() => go('profile')}><User size={15} /> My Profile</button>
               <button className={view === 'settings' ? 'active' : ''} onClick={() => go('settings')}><SettingsIcon size={15} /> Settings</button>
               {isAdmin && <button className={view === 'admin' ? 'active' : ''} onClick={() => go('admin')}><Shield size={15} /> Admin</button>}
             </nav>
             <div className={"userbox" + (menuOpen ? " open" : "")}>
-              <Avatar src={profile?.avatar_url} name={profile?.full_name || session.user.email} size={30} />
+              <Avatar src={profile?.avatar_url} name={profile?.full_name || session.user.email} size={30} onClick={() => go('profile')} />
               <span className="small muted">{profile?.full_name || session.user.email}{isAdmin ? ' · Admin' : ''}</span>
               <button className="btn ghost" onClick={logout}><LogOut size={15} /> Log out</button>
             </div>
@@ -254,6 +263,7 @@ export default function App() {
         {session && confirmed && view === 'history' && <History userId={session.user.id} courseName={courseName} />}
         {session && confirmed && view === 'leaderboard' && <Leaderboard userId={session.user.id} />}
         {session && confirmed && view === 'bookmarks' && <Bookmarks userId={session.user.id} courseName={courseName} />}
+        {session && confirmed && view === 'profile' && <ProfilePage profile={profile} email={session.user.email} go={go} />}
         {session && confirmed && view === 'settings' && <Settings profile={profile} email={session.user.email} userId={session.user.id} onProfile={setProfile} />}
         {session && confirmed && view === 'admin' && isAdmin && <Admin courses={courses} topics={topics} reload={loadCatalog} profile={profile} />}
       </Suspense>

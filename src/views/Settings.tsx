@@ -41,7 +41,7 @@ export function Settings({ profile, email, userId, onProfile }: Any) {
   const [preview, setPreview] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [f, setF] = useState({ name: '', phone: '', university: '', faculty: '', department: '', level: '' });
+  const [f, setF] = useState({ name: '', phone: '', sex: '', matric: '', programme: '', university: '', faculty: '', department: '', level: '' });
   const [unis, setUnis] = useState<Any[]>([]); const [facs, setFacs] = useState<Any[]>([]);
   const [depts, setDepts] = useState<Any[]>([]); const [levels, setLevels] = useState<Any[]>([]);
   const set = (k: string, v: string) => setF(s => ({ ...s, [k]: v }));
@@ -55,6 +55,7 @@ export function Settings({ profile, email, userId, onProfile }: Any) {
     if (!profile) return;
     setF({
       name: profile.full_name || '', phone: profile.phone || '',
+      sex: profile.sex || '', matric: profile.matric_number || '', programme: profile.programme || '',
       university: profile.university_id || '', faculty: profile.faculty_id || '',
       department: '', level: profile.academic_level_id || '',
     });
@@ -147,6 +148,7 @@ export function Settings({ profile, email, userId, onProfile }: Any) {
       || (f.department ? profile?.department_id || null : null);
     const { data, error } = await supabase.from('profiles').update({
       full_name: f.name.trim(), phone: phone || null,
+      sex: f.sex || null, matric_number: f.matric.trim() || null, programme: f.programme.trim() || null,
       university_id: f.university || null, faculty_id: f.faculty || null,
       department_id: deptId, academic_level_id: f.level || null,
     }).eq('id', userId).select().single();
@@ -222,6 +224,14 @@ export function Settings({ profile, email, userId, onProfile }: Any) {
       <input className="input" required value={f.name} onChange={e => set('name', e.target.value)} />
       <label>Phone (Nigeria)</label>
       <input className="input" placeholder="0803 123 4567" value={f.phone} onChange={e => set('phone', e.target.value)} />
+      <label>Sex</label>
+      <select className="input" value={f.sex} onChange={e => set('sex', e.target.value)}>
+        <option value="">Select sex</option><option value="Male">Male</option><option value="Female">Female</option>
+      </select>
+      <label>Matric Number</label>
+      <input className="input" placeholder="e.g. CSC/2024/0004D" value={f.matric} onChange={e => set('matric', e.target.value)} />
+      <label>Programme</label>
+      <input className="input" placeholder="e.g. Degree" value={f.programme} onChange={e => set('programme', e.target.value)} />
       <label>University</label>
       <select className="input" value={f.university}
         onChange={e => { set('university', e.target.value); set('faculty', ''); set('department', ''); }}>
@@ -290,6 +300,68 @@ export function Settings({ profile, email, userId, onProfile }: Any) {
           <div className="muted small">Easier on the eyes at night.</div></div>
         <Toggle on={dark} onChange={toggleDark} label="Dark Mode" />
       </div>
+    </div>
+  </div>;
+}
+
+// Profile page: navy card (photo, name, email, Sex | Level), then
+// Academic Information.
+export function ProfilePage({ profile, email, go }: Any) {
+  const [names, setNames] = useState<Any>({});
+  useEffect(() => {
+    if (!profile) return;
+    let cancelled = false;
+    (async () => {
+      const look = async (table: string, id: string | null, col = 'name') => {
+        if (!id) return '';
+        const { data } = await supabase.from(table).select(col).eq('id', id).maybeSingle();
+        return (data as Any)?.[col] || '';
+      };
+      const [university, faculty, department, level] = await Promise.all([
+        look('universities', profile.university_id),
+        look('faculties', profile.faculty_id),
+        look('departments', profile.department_id),
+        look('academic_levels', profile.academic_level_id, 'label'),
+      ]);
+      if (!cancelled) setNames({ university, faculty, department, level });
+    })();
+    return () => { cancelled = true; };
+  }, [profile?.id, profile?.university_id, profile?.faculty_id, profile?.department_id, profile?.academic_level_id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const orEmpty = (v: any) => (v ? String(v) : 'Not added yet');
+  const rows: [string, any][] = [
+    ['Matric Number', profile?.matric_number],
+    ['University', names.university],
+    ['Faculty', names.faculty],
+    ['Department', names.department],
+    ['Programme', profile?.programme],
+    ['Phone Number', profile?.phone],
+  ];
+  return <div className="wrap" style={{ maxWidth: 640 }}>
+    <h1 style={{ marginTop: 0 }}>Profile</h1>
+    <div className="profile-hero">
+      <Avatar src={profile?.avatar_url} name={profile?.full_name || email} size={96} />
+      <div className="profile-hero-name">{profile?.full_name || 'Student'}</div>
+      <div className="small" style={{ opacity: .85, overflowWrap: 'anywhere' }}>{email}</div>
+      <div className="profile-hero-stats">
+        <div><strong>{orEmpty(profile?.sex)}</strong><span>Sex</span></div>
+        <div><strong>{orEmpty(names.level)}</strong><span>Level</span></div>
+      </div>
+    </div>
+    <div className="card" style={{ marginTop: 18 }}>
+      <h3 style={{ marginTop: 0 }}>Academic Information</h3>
+      {rows.map(([label, value]) => (
+        <div className="profile-row" key={label}>
+          <span className="muted">{label}</span>
+          <strong style={{ overflowWrap: 'anywhere' }}>{orEmpty(value)}</strong>
+        </div>
+      ))}
+      <button className="btn" style={{ marginTop: 18 }} onClick={() => go('settings')}>
+        Edit profile
+      </button>
+      <p className="muted small" style={{ marginBottom: 0 }}>
+        Add or change your matric number, sex, programme, photo and other details in Settings.
+      </p>
     </div>
   </div>;
 }

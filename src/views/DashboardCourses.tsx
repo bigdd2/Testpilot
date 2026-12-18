@@ -25,7 +25,7 @@ export function Dashboard({ profile, courses, qCounts, go, userId }: Any) {
   const totalQ = Object.values(qCounts as Record<string, number>).reduce((a, b) => a + b, 0);
   return <div className="wrap">
     <h1 style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-      <Avatar src={profile?.avatar_url} name={profile?.full_name} size={44} />
+      <Avatar src={profile?.avatar_url} name={profile?.full_name} size={44} onClick={() => go('profile')} />
       Welcome{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}
     </h1>
     <p className="muted">Prepare Smarter. Practise Harder.</p>

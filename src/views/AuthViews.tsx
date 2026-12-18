@@ -32,7 +32,7 @@ export function Login({ go, afterAuth }: Any) {
 }
 
 export function Register({ go }: Any) {
-  const [f, setF] = useState({ name: '', email: '', phone: '', password: '', university: '', faculty: '', department: '', level: '' });
+  const [f, setF] = useState({ name: '', email: '', phone: '', password: '', sex: '', matric: '', programme: '', university: '', faculty: '', department: '', level: '' });
   const [unis, setUnis] = useState<Any[]>([]); const [facs, setFacs] = useState<Any[]>([]);
   const [depts, setDepts] = useState<Any[]>([]); const [levels, setLevels] = useState<Any[]>([]);
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
@@ -58,17 +58,19 @@ export function Register({ go }: Any) {
     if (!phone.startsWith('+234')) phone = '+234' + phone.replace(/^\+/, '');
     if (!/^\+234\d{10}$/.test(phone)) { setErr('Enter a valid Nigerian phone number, e.g. 0803 123 4567.'); return; }
     if (f.password.length < 8) { setErr('Password must be at least 8 characters.'); return; }
+    if (!['Male', 'Female'].includes(f.sex)) { setErr('Please select your sex.'); return; }
     setBusy(true);
     const email = f.email.trim().toLowerCase();
     const { error } = await supabase.auth.signUp({
       email, password: f.password,
-      options: { data: { full_name: f.name.trim(), phone } },
+      options: { data: { full_name: f.name.trim(), phone, sex: f.sex, matric_number: f.matric.trim() || null, programme: f.programme.trim() || null } },
     });
     setBusy(false);
     if (error) { setErr(/rate|too many/i.test(error.message) ? 'Too many emails sent. Please wait a while and try again.' : errMsg(error)); return; }
     const deptId = depts.find(d => d.name === f.department)?.id || null;
     localStorage.setItem('tp_pending_profile', JSON.stringify({
-      full_name: f.name.trim(), phone,
+      full_name: f.name.trim(), phone, sex: f.sex,
+      matric_number: f.matric.trim() || null, programme: f.programme.trim() || null,
       university_id: f.university || null, faculty_id: f.faculty || null,
       department_id: deptId, academic_level_id: f.level || null,
     }));
@@ -84,6 +86,14 @@ export function Register({ go }: Any) {
       <label>Email</label><input className="input" type="email" required value={f.email} onChange={e => set('email', e.target.value)} />
       <label>Phone (Nigeria)</label><input className="input" required placeholder="0803 123 4567" value={f.phone} onChange={e => set('phone', e.target.value)} />
       <label>Password</label><input className="input" type="password" required value={f.password} onChange={e => set('password', e.target.value)} />
+      <label>Sex</label>
+      <select className="input" required value={f.sex} onChange={e => set('sex', e.target.value)}>
+        <option value="">Select sex</option><option value="Male">Male</option><option value="Female">Female</option>
+      </select>
+      <label>Matric Number <span className="muted">(optional)</span></label>
+      <input className="input" placeholder="e.g. CSC/2024/0004D" value={f.matric} onChange={e => set('matric', e.target.value)} />
+      <label>Programme <span className="muted">(optional)</span></label>
+      <input className="input" placeholder="e.g. Degree" value={f.programme} onChange={e => set('programme', e.target.value)} />
       <label>University</label>
       <select className="input" required value={f.university} onChange={e => { set('university', e.target.value); set('faculty', ''); }}>
         <option value="">Select university</option>{unis.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
