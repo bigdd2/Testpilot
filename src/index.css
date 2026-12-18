@@ -112,3 +112,14 @@ body.dark .setting-row{border-color:#253347}
 body.dark .hamburger{color:#fff;border-color:#253347}
 body.dark .skeleton{background:linear-gradient(90deg,#1D2939 25%,#253347 50%,#1D2939 75%);background-size:200% 100%}
 @media(max-width:768px){.menu-panel.open .userbox>*:not(.btn){display:none}}
+@media(max-width:768px){
+ .wrap{padding-left:14px;padding-right:14px}
+ .profile-card{padding:16px;gap:12px}
+ .profile-card img,.profile-card .avatar{width:60px;height:60px;flex:none}
+ .setting-row{padding:14px;gap:12px}
+ .input{font-size:16px;width:100%}
+ .card .btn{width:100%}
+ .menu-panel.open{width:68%;max-width:300px}
+ .menu-panel.open .nav button{width:100%;text-align:left}
+ .submenu{margin-left:14px}
+}
