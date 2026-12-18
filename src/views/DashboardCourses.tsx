@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, Search, Timer } from 'lucide-react';
 import { supabase } from '../supabase';
-import type { Any } from '../shared';
+import { Avatar, type Any } from '../shared';
 
 export function Dashboard({ profile, courses, qCounts, go, userId }: Any) {
   const [stats, setStats] = useState({ practice: 0, cbt: 0, avg: 0, best: 0, answered: 0 });
@@ -24,7 +24,10 @@ export function Dashboard({ profile, courses, qCounts, go, userId }: Any) {
   }, [userId]);
   const totalQ = Object.values(qCounts as Record<string, number>).reduce((a, b) => a + b, 0);
   return <div className="wrap">
-    <h1>Welcome{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}</h1>
+    <h1 style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+      <Avatar src={profile?.avatar_url} name={profile?.full_name} size={44} />
+      Welcome{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}
+    </h1>
     <p className="muted">Prepare Smarter. Practise Harder.</p>
     <div className="grid2" style={{ margin: '20px 0' }}>
       {[['Courses', courses.length], ['Questions available', totalQ], ['Practice sessions', stats.practice], ['CBT exams done', stats.cbt], ['Average CBT score', stats.avg + '%'], ['Best CBT score', stats.best + '%'], ['Questions answered', stats.answered]].map(([l, v]) => (
