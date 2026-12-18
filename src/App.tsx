@@ -178,6 +178,7 @@ export default function App() {
         {session && confirmed ? (
           <>
             <button type="button" className="hamburger" aria-label="Menu" onClick={() => setMenuOpen(o => !o)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
+            <div className={"menu-panel" + (menuOpen ? " open" : "")}>
             <nav className={"nav" + (menuOpen ? " open" : "")}>
               {([['dashboard','Dashboard',LayoutDashboard],['courses','Courses',Library],['practice','Practice',BookOpen],['cbt','CBT Exam',Timer],['history','History',BarChart3],['leaderboard','Leaderboard',Trophy],['bookmarks','Bookmarks',Bookmark]] as const).map(([v, label, Icon]) => (
                 <button key={v} className={view === v ? 'active' : ''} onClick={() => go(v)}><Icon size={15} style={{ verticalAlign: -2 }} /> {label}</button>
@@ -187,6 +188,7 @@ export default function App() {
             <div className={"userbox" + (menuOpen ? " open" : "")}>
               <span className="small muted">{profile?.full_name || session.user.email}{isAdmin ? ' · Admin' : ''}</span>
               <button className="btn ghost" onClick={logout}><LogOut size={15} /> Log out</button>
+            </div>
             </div>
           </>
         ) : (

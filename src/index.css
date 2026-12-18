@@ -56,3 +56,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
  .userbox{display:none}
  .userbox.open{display:flex}
 }
+
+.menu-panel{display:contents}
+@media(max-width:768px){
+ .topbar{position:relative}
+ .menu-panel{display:none}
+ .menu-panel.open{display:block;position:absolute;top:100%;right:12px;width:55%;max-width:260px;background:#fff;border:1px solid #E4E7EC;border-radius:14px;box-shadow:0 12px 30px rgba(16,24,40,.16);padding:8px;z-index:30}
+ .menu-panel.open .nav{display:flex;width:100%;border:0;padding:0}
+ .menu-panel.open .nav button{padding:9px 10px;font-size:14px}
+ .menu-panel.open .userbox{display:flex;width:100%;flex-direction:column;align-items:stretch;gap:8px;border-top:1px solid #EAECF0;padding:10px 4px 4px;margin-top:6px}
+ .menu-panel.open .userbox .btn{width:100%}
+}
