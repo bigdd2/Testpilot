@@ -184,7 +184,7 @@ export default function App() {
               ))}
               {isAdmin && <button className={view === 'admin' ? 'active' : ''} onClick={() => go('admin')}><Shield size={15} style={{ verticalAlign: -2 }} /> Admin</button>}
             </nav>
-            <div className="userbox" style={{ marginLeft: 'auto', display: 'flex', gap: 10, alignItems: 'center' }}>
+            <div className={"userbox" + (menuOpen ? " open" : "")}>
               <span className="small muted">{profile?.full_name || session.user.email}{isAdmin ? ' · Admin' : ''}</span>
               <button className="btn ghost" onClick={logout}><LogOut size={15} /> Log out</button>
             </div>
