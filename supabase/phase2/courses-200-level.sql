@@ -61,3 +61,20 @@ from (values
   ('course-ela-202','ELA 202','Laboratory/Workshop Practice II','200 level course, 2 units. Questions coming soon.')
 ) as v(seed_key, code, title, description)
 on conflict (seed_key) do nothing;
+
+insert into public.courses (seed_key, code, title, description, difficulty, status, academic_level_id)
+select v.seed_key, v.code, v.title, v.description, 'Intermediate', 'published',
+  (select id from public.academic_levels where code = '200' limit 1)
+from (values
+  ('course-cms-200','CMS 200','History of the Nigerian Mass Media','200 level first semester course. Questions coming soon.'),
+  ('course-mcm-211','MCM 211','Critical and Review Writing','200 level first semester course. Questions coming soon.'),
+  ('course-mcm-212','MCM 212','Editing and Graphics of Communication','200 level first semester course. Questions coming soon.'),
+  ('course-mcm-213','MCM 213','Feature Writing','200 level first semester course. Questions coming soon.'),
+  ('course-mcm-214','MCM 214','Advanced and Specialized Reporting','200 level first semester course. Questions coming soon.'),
+  ('course-mcm-215','MCM 215','Techniques in Book Publishing','200 level first semester course. Questions coming soon.'),
+  ('course-mcm-216','MCM 216','Manuscript Editing, Layout and Design in Book Publishing','200 level first semester course. Questions coming soon.'),
+  ('course-mcm-217','MCM 217','Radio/TV News Reporting and Production','200 level first semester course. Questions coming soon.'),
+  ('course-mcm-218','MCM 218','Radio/Television Programme Writing','200 level first semester course. Questions coming soon.'),
+  ('course-mcm-219','MCM 219','Introduction to Skit Writing and Skit Making','200 level first semester course. Questions coming soon.')
+) as v(seed_key, code, title, description)
+on conflict (seed_key) do nothing;
