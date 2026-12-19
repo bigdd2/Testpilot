@@ -78,3 +78,17 @@ from (values
   ('course-mcm-219','MCM 219','Introduction to Skit Writing and Skit Making','200 level first semester course. Questions coming soon.')
 ) as v(seed_key, code, title, description)
 on conflict (seed_key) do nothing;
+
+insert into public.courses (seed_key, code, title, description, difficulty, status, academic_level_id)
+select v.seed_key, v.code, v.title, v.description, 'Intermediate', 'published',
+  (select id from public.academic_levels where code = '200' limit 1)
+from (values
+  ('course-mcm-220','MCM 220','Drama, Film and Documentary Production','200 level course. Questions coming soon.'),
+  ('course-mcm-221','MCM 221','Presentation and Performance','200 level course. Questions coming soon.'),
+  ('course-mcm-222','MCM 222','Basics of Screenwriting and Film Animation','200 level course. Questions coming soon.'),
+  ('course-mcm-223','MCM 223','Marketing Foundations for Public Relations and Advertising','200 level course. Questions coming soon.'),
+  ('course-mcm-224','MCM 224','Writing for Public Relations','200 level course. Questions coming soon.'),
+  ('course-mcm-225','MCM 225','Advert Copy Writing','200 level course. Questions coming soon.'),
+  ('course-mcm-226','MCM 226','Advertising Media Planning','200 level course. Questions coming soon.')
+) as v(seed_key, code, title, description)
+on conflict (seed_key) do nothing;
