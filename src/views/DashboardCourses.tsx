@@ -62,7 +62,9 @@ export function Courses({ courses, qCounts, open }: Any) {
           <span className="chip">{c.code}</span>
           <h3>{c.title}</h3>
           <p className="muted small">{c.description || 'Multiple-choice practice and CBT questions.'}</p>
-          <p className="small"><strong>{qCounts[c.id] || 0}</strong> questions</p>
+          {(qCounts[c.id] || 0) > 0
+            ? <p className="small"><strong>{qCounts[c.id]}</strong> questions</p>
+            : <p className="small"><span className="chip soon">Coming soon</span></p>}
           <button className="btn secondary" onClick={() => open(c)}>View topics</button>
         </div>
       ))}

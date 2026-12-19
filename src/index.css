@@ -147,3 +147,6 @@ body.dark .profile-row{border-color:#253347}
 @media(max-width:768px){.admin-tabs button{padding:8px 10px;font-size:13px}}
 body.dark .admin-tabs button{color:#fff}
 body.dark .admin-tabs button.active{background:#253347}
+
+.chip.soon{background:#FEF3E2;color:#B54708;font-weight:700}
+body.dark .chip.soon{background:#3a2a12;color:#FDBA74}

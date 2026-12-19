@@ -37,11 +37,14 @@ export function CourseTopicPicker({ courses, topics, qCounts, tCounts, selCourse
         const ct = topics.filter((t: Any) => t.course_id === c.id);
         const selCount = ct.filter((t: Any) => selTopics.includes(t.id)).length;
         const checked = selCourses.includes(c.id);
+        const empty = !(qCounts[c.id] > 0);
         return <div className="course-row" key={c.id}>
-          <input type="checkbox" checked={checked} onChange={() => toggleCourse(c)} style={{ marginTop: 3, width: 17, height: 17 }} />
+          <input type="checkbox" checked={checked} disabled={empty} onChange={() => toggleCourse(c)} style={{ marginTop: 3, width: 17, height: 17 }} />
           <div style={{ flex: 1 }}>
-            <div onClick={() => toggleCourse(c)} style={{ cursor: 'pointer' }}>
-              <strong>{c.code}</strong> {c.title} <span className="muted small">· {qCounts[c.id] || 0} questions</span>
+            <div onClick={() => { if (!empty) toggleCourse(c); }} style={{ cursor: empty ? 'default' : 'pointer', opacity: empty ? .75 : 1 }}>
+              <strong>{c.code}</strong> {c.title} {empty
+                ? <span className="chip soon">Coming soon</span>
+                : <span className="muted small">· {qCounts[c.id] || 0} questions</span>}
             </div>
             {checked && ct.length > 0 && <>
               <button type="button" className="topic-toggle" style={{ marginTop: 6 }} onClick={() => setOpen({ ...open, [c.id]: !open[c.id] })}>
