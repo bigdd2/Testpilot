@@ -29,3 +29,20 @@ from (values
   ('course-pio-218','PIO 218','Practical Physiology','200 level core course, 1 unit. Questions coming soon.')
 ) as v(seed_key, code, title, description)
 on conflict (seed_key) do nothing;
+
+insert into public.courses (seed_key, code, title, description, difficulty, status, academic_level_id)
+select v.seed_key, v.code, v.title, v.description, 'Intermediate', 'published',
+  (select id from public.academic_levels where code = '200' limit 1)
+from (values
+  ('course-che-211','CHE 211','Introduction to Chemical Engineering','200 level course, 2 units. Questions coming soon.'),
+  ('course-cve-211','CVE 211','Strength of Materials','200 level course, 3 units. Questions coming soon.'),
+  ('course-ecp-281','ECP 281','Engineering Computer Programming','200 level course, 2 units. Questions coming soon.'),
+  ('course-eee-211','EEE 211','Electrical Engineering I','200 level course, 3 units. Questions coming soon.'),
+  ('course-ema-281','EMA 281','Engineering Mathematics I','200 level course, 2 units. Questions coming soon.'),
+  ('course-ens-211','ENS 211','Engineering in Society','200 level course, 2 units. Questions coming soon.'),
+  ('course-mee-211','MEE 211','Engineering Mechanics I','200 level course, 3 units. Questions coming soon.'),
+  ('course-mee-221','MEE 221','Engineering Drawing I','200 level course, 3 units. Questions coming soon.'),
+  ('course-pre-211','PRE 211','Manufacturing Technology I','200 level course, 2 units. Questions coming soon.'),
+  ('course-ela-201','ELA 201','Basic Engineering Laboratory and Workshop Practice I','200 level course, 2 units. Questions coming soon.')
+) as v(seed_key, code, title, description)
+on conflict (seed_key) do nothing;
