@@ -92,3 +92,12 @@ from (values
   ('course-mcm-226','MCM 226','Advertising Media Planning','200 level course. Questions coming soon.')
 ) as v(seed_key, code, title, description)
 on conflict (seed_key) do nothing;
+
+insert into public.courses (seed_key, code, title, description, difficulty, status, academic_level_id)
+select v.seed_key, v.code, v.title, v.description, 'Intermediate', 'published',
+  (select id from public.academic_levels where code = '200' limit 1)
+from (values
+  ('course-mcm-227','MCM 227','Fundamentals of Media Relations','200 level course. Questions coming soon.')
+) as v(seed_key, code, title, description)
+on conflict (seed_key) do nothing;
+
