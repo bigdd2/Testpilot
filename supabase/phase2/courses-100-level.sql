@@ -36,3 +36,13 @@ from (values
   ('course-ssa-110','SSA 110','Introduction to Sociology','100 level course. Questions coming soon.')
 ) as v(seed_key, code, title, description)
 on conflict (seed_key) do nothing;
+
+insert into public.courses (seed_key, code, title, description, difficulty, status, academic_level_id)
+select v.seed_key, v.code, v.title, v.description, 'Beginner', 'published',
+  (select id from public.academic_levels where code = '100' limit 1)
+from (values
+  ('course-mcm-121','MCM 121','Introduction to Advertising','100 level course. Questions coming soon.'),
+  ('course-mcm-122','MCM 122','Introduction to News Writing','100 level course. Questions coming soon.'),
+  ('course-mcm-123','MCM 123','Introduction to Book Publishing','100 level course. Questions coming soon.')
+) as v(seed_key, code, title, description)
+on conflict (seed_key) do nothing;
