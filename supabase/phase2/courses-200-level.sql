@@ -46,3 +46,18 @@ from (values
   ('course-ela-201','ELA 201','Basic Engineering Laboratory and Workshop Practice I','200 level course, 2 units. Questions coming soon.')
 ) as v(seed_key, code, title, description)
 on conflict (seed_key) do nothing;
+
+insert into public.courses (seed_key, code, title, description, difficulty, status, academic_level_id)
+select v.seed_key, v.code, v.title, v.description, 'Intermediate', 'published',
+  (select id from public.academic_levels where code = '200' limit 1)
+from (values
+  ('course-age-202','AGE 202','Agricultural Engineering Concept','200 level course, 2 units. Questions coming soon.'),
+  ('course-che-222','CHE 222','Material Science','200 level course, 3 units. Questions coming soon.'),
+  ('course-eee-212','EEE 212','Electrical Engineering II','200 level course, 3 units. Questions coming soon.'),
+  ('course-ema-282','EMA 282','Engineering Mathematics II','200 level course, 4 units. Questions coming soon.'),
+  ('course-mee-212','MEE 212','Engineering Mechanics II','200 level course, 3 units. Questions coming soon.'),
+  ('course-mee-222','MEE 222','Engineering Drawing II','200 level course, 2 units. Questions coming soon.'),
+  ('course-pre-212','PRE 212','Manufacturing Technology II','200 level course, 2 units. Questions coming soon.'),
+  ('course-ela-202','ELA 202','Laboratory/Workshop Practice II','200 level course, 2 units. Questions coming soon.')
+) as v(seed_key, code, title, description)
+on conflict (seed_key) do nothing;
