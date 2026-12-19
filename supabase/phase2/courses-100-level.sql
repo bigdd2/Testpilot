@@ -22,3 +22,17 @@ from (values
   ('course-bio-102','BIO 102','Biology II','100 level general biology, second semester. Questions coming soon.')
 ) as v(seed_key, code, title, description)
 on conflict (seed_key) do nothing;
+
+insert into public.courses (seed_key, code, title, description, difficulty, status, academic_level_id)
+select v.seed_key, v.code, v.title, v.description, 'Beginner', 'published',
+  (select id from public.academic_levels where code = '100' limit 1)
+from (values
+  ('course-cms-110','CMS 110','Introduction to Human Communication','100 level course. Questions coming soon.'),
+  ('course-cms-111','CMS 111','Writing for the Mass Media','100 level course. Questions coming soon.'),
+  ('course-mcm-112','MCM 112','Foundation of Broadcasting and Film','100 level course. Questions coming soon.'),
+  ('course-mcm-113','MCM 113','Principles of Public Relations','100 level course. Questions coming soon.'),
+  ('course-mcn-114','MCN 114','Trends in Modern Broadcasting','100 level course (UNIBEN MCN 114). Questions coming soon.'),
+  ('course-pol-111','POL 111','Introduction to Political Science','100 level course. Questions coming soon.'),
+  ('course-ssa-110','SSA 110','Introduction to Sociology','100 level course. Questions coming soon.')
+) as v(seed_key, code, title, description)
+on conflict (seed_key) do nothing;
